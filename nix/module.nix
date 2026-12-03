@@ -87,9 +87,14 @@ in
         LOCALREVISOR_MAX_WORKERS = toString cfg.maxWorkers;
         BERT_MAX_TOKENS = toString cfg.bertMaxTokens;
         LOCALREVISOR_TRUSTED_HOSTS = lib.concatStringsSep "," cfg.trustedHosts;
-      }
-      // lib.optionalAttrs (cfg.bertDir != null) {
-        BERT_DIR = toString cfg.bertDir;
+        XDG_DATA_HOME = "${cfg.dataDir}/share";
+        XDG_CACHE_HOME = "${cfg.dataDir}/cache";
+        HF_HOME = "${cfg.dataDir}/cache/huggingface";
+        BERT_DIR =
+          if cfg.bertDir != null then
+            toString cfg.bertDir
+          else
+            "${cfg.dataDir}/share/localrevisor/modelos/bertimbau_enem";
       };
 
       serviceConfig = {
@@ -114,6 +119,9 @@ in
           "AF_UNIX"
         ];
         LockPersonality = true;
+      }
+      // lib.optionalAttrs (toString cfg.dataDir != "/var/lib/localrevisor") {
+        ReadWritePaths = [ (toString cfg.dataDir) ];
       }
       // lib.optionalAttrs (cfg.environmentFile != null) {
         EnvironmentFile = cfg.environmentFile;

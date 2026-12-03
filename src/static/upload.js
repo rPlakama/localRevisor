@@ -118,14 +118,14 @@
           }
         }
         wasmReadySubmitted = true;
-        form.submit();
+        HTMLFormElement.prototype.submit.call(form);
       } catch (err) {
         if (wasmStatus) {
           wasmStatus.textContent =
             "Aviso: inferência WebAssembly falhou; enviando normalmente.";
         }
         wasmReadySubmitted = true;
-        form.submit();
+        HTMLFormElement.prototype.submit.call(form);
       }
     });
   }

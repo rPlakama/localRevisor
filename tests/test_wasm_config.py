@@ -175,3 +175,41 @@ def test_upload_with_local_descriptor_saves_explanation(tmp_path) -> None:
     assert row["explanation"] == "Explicação gerada no hardware do usuário."
     assert row["errors"] == "Amplie o detalhamento na conclusão."
     assert row["model"] == "wasm-local-descriptor"
+
+
+def test_startup_preserves_use_bert_when_client_wasm_enabled(tmp_path, monkeypatch) -> None:
+    from src import bert_notas, main
+
+    _setup_client(tmp_path)
+    db.save_settings(
+        {
+            "base_url": "",
+            "correction_model": "",
+            "image_model": "",
+            "models": "[]",
+            "use_bert": "1",
+            "client_wasm": "1",
+        }
+    )
+    monkeypatch.setattr(bert_notas, "instalado", lambda: False)
+    main._normalize_startup_settings()
+    assert db.get_settings()["use_bert"] == "1"
+
+
+def test_upload_js_avoids_shadowed_form_submit() -> None:
+    js = (paths.BASE_DIR / "src" / "static" / "upload.js").read_text(encoding="utf-8")
+    assert "HTMLFormElement.prototype.submit.call(form)" in js
+    assert "form.submit()" not in js
+
+
+def test_default_bert_dir_uses_xdg_data_when_base_dir_readonly(tmp_path, monkeypatch) -> None:
+    readonly_base = tmp_path / "nix_store_bundle"
+    readonly_base.mkdir()
+    xdg_data = tmp_path / "xdg_data"
+    monkeypatch.setattr(paths, "BASE_DIR", readonly_base)
+    monkeypatch.setenv("XDG_DATA_HOME", str(xdg_data))
+    monkeypatch.setattr(paths.os, "access", lambda p, mode: False)
+
+    assert paths._default_bert_dir() == (
+        xdg_data / "localrevisor" / "modelos" / "bertimbau_enem"
+    )

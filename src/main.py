@@ -35,7 +35,11 @@ LOGGER = logging.getLogger(__name__)
 def _normalize_startup_settings() -> None:
     """Desliga o BERT se o banco antigo o deixou ligado sem checkpoint válido."""
     settings = db.get_settings()
-    if settings.get("use_bert") == "1" and not bert_notas.instalado():
+    if (
+        settings.get("use_bert") == "1"
+        and settings.get("client_wasm") != "1"
+        and not bert_notas.instalado()
+    ):
         settings["use_bert"] = "0"
         db.save_settings(settings)
         LOGGER.warning("Modo BERT desligado no banco: checkpoint/dependências ausentes.")

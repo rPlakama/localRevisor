@@ -34,11 +34,21 @@ def _int_env(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+def _default_bert_dir() -> Path:
+    local_dir = BASE_DIR / "modelos" / "bertimbau_enem"
+    if local_dir.exists() or os.access(BASE_DIR, os.W_OK):
+        return local_dir
+    xdg_data = Path(
+        os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share")
+    ).expanduser()
+    return xdg_data / "localrevisor" / "modelos" / "bertimbau_enem"
+
+
 DATA_DIR = _path_env("LOCALREVISOR_DATA_DIR", BASE_DIR / "data")
 UPLOAD_DIR = _path_env("LOCALREVISOR_UPLOAD_DIR", DATA_DIR / "uploads")
 DB_PATH = _path_env("LOCALREVISOR_DB_PATH", DATA_DIR / "app.db")
 ENV_PATH = _path_env("LOCALREVISOR_ENV_PATH", BASE_DIR / ".env")
-BERT_DIR = _path_env("BERT_DIR", BASE_DIR / "modelos" / "bertimbau_enem")
+BERT_DIR = _path_env("BERT_DIR", _default_bert_dir())
 SECRET_PATH = DATA_DIR / ".secret"
 
 # 20 MB é suficiente para uma redação escaneada; evita upload ilimitado.

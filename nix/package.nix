@@ -15,6 +15,11 @@ let
     ];
     text = ''
       export PYTHONPATH="${appBundle}/lib/localrevisor''${PYTHONPATH:+:$PYTHONPATH}"
+      XDG_DATA_HOME="''${XDG_DATA_HOME:-$HOME/.local/share}"
+      export XDG_DATA_HOME
+      export LOCALREVISOR_DATA_DIR="''${LOCALREVISOR_DATA_DIR:-$XDG_DATA_HOME/localrevisor}"
+      export LOCALREVISOR_ENV_PATH="''${LOCALREVISOR_ENV_PATH:-$LOCALREVISOR_DATA_DIR/.env}"
+      export BERT_DIR="''${BERT_DIR:-$XDG_DATA_HOME/localrevisor/modelos/bertimbau_enem}"
       for arg in "$@"; do
         case "$arg" in
           benchredação|benchredacao)
